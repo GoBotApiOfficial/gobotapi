@@ -10,7 +10,7 @@ import (
 
 // GetMe A simple method for testing your bot's authentication token
 // Requires no parameters
-// Returns basic information about the bot in form of a User object.
+// Returns information about the bot in form of a BotFullInfo object.
 type GetMe struct{}
 
 func (entity *GetMe) ProgressCallable() rawTypes.ProgressCallable {
@@ -27,14 +27,14 @@ func (GetMe) MethodName() string {
 
 func (GetMe) ParseResult(response []byte) (*rawTypes.Result, error) {
 	var x1 struct {
-		Result types.User `json:"result"`
+		Result types.BotFullInfo `json:"result"`
 	}
 	err := json.Unmarshal(response, &x1)
 	if err != nil {
 		return nil, err
 	}
 	result := rawTypes.Result{
-		Kind:   types.TypeUser,
+		Kind:   types.TypeBotFullInfo,
 		Result: x1.Result,
 	}
 	return &result, nil

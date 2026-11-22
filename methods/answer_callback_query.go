@@ -8,7 +8,7 @@ import (
 	rawTypes "github.com/GoBotApiOfficial/gobotapi/types/raw"
 )
 
-// AnswerCallbackQuery Use this method to send answers to callback queries sent from inline keyboards
+// AnswerCallbackQuery Use this method to send answers to callback queries sent from inline keyboards or rich messages
 // The answer will be displayed to the user as a notification at the top of the chat screen or as an alert
 // On success, True is returned.
 type AnswerCallbackQuery struct {

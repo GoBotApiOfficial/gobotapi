@@ -181,6 +181,7 @@ const (
 	TypeBoolean
 	TypeBotAccessSettings
 	TypeBotDescription
+	TypeBotFullInfo
 	TypeBotName
 	TypeBotShortDescription
 	TypeBusinessConnection
@@ -208,7 +209,6 @@ const (
 	TypeStory
 	TypeString
 	TypeUniqueGift
-	TypeUser
 	TypeUserChatBoosts
 	TypeUserProfileAudios
 	TypeUserProfilePhotos

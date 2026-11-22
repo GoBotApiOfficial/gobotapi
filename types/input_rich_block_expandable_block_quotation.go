@@ -2,31 +2,63 @@
 
 package types
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+	"reflect"
+)
 
 // InputRichBlockExpandableBlockQuotation A block quotation, corresponding to the HTML tag <blockquote> with custom attribute "expandable".
 type InputRichBlockExpandableBlockQuotation struct {
-	Credit RichTextValue `json:"credit,omitempty"`
-	Text   RichTextValue `json:"text"`
-	Type   string        `json:"type"`
+	Blocks []InputRichBlock `json:"blocks,omitempty"`
+	Credit RichTextValue    `json:"credit,omitempty"`
+	Type   string           `json:"type"`
 }
 
 func (entity *InputRichBlockExpandableBlockQuotation) UnmarshalJSON(data []byte) error {
 	var alias struct {
-		Credit json.RawMessage `json:"credit,omitempty"`
-		Text   json.RawMessage `json:"text"`
-		Type   string          `json:"type"`
+		Blocks []InputRichBlock `json:"blocks,omitempty"`
+		Credit json.RawMessage  `json:"credit,omitempty"`
+		Type   string           `json:"type"`
 	}
 	if err := json.Unmarshal(data, &alias); err != nil {
 		return err
 	}
 	var err error
+	entity.Blocks = alias.Blocks
 	if entity.Credit, err = ParseRichTextValue(alias.Credit); err != nil {
-		return err
-	}
-	if entity.Text, err = ParseRichTextValue(alias.Text); err != nil {
 		return err
 	}
 	entity.Type = alias.Type
 	return nil
+}
+
+func (entity InputRichBlockExpandableBlockQuotation) MarshalJSON() ([]byte, error) {
+	nilCheck := func(val any) bool {
+		if val == nil {
+			return true
+		}
+		v := reflect.ValueOf(val)
+		k := v.Kind()
+		switch k {
+		case reflect.Chan, reflect.Func, reflect.Map, reflect.Pointer, reflect.UnsafePointer, reflect.Interface, reflect.Slice:
+			return v.IsNil()
+		default:
+			return false
+		}
+	}
+	_ = nilCheck
+	if nilCheck(entity.Credit) {
+		entity.Credit = nil
+	}
+	for _, x0 := range entity.Blocks {
+		switch x0.(type) {
+		case InputRichBlockParagraph, InputRichBlockSectionHeading, InputRichBlockPreformatted, InputRichBlockFooter, InputRichBlockDivider, InputRichBlockMathematicalExpression, InputRichBlockAnchor, InputRichBlockList, InputRichBlockBlockQuotation, InputRichBlockExpandableBlockQuotation, InputRichBlockPullQuotation, InputRichBlockCollage, InputRichBlockSlideshow, InputRichBlockTable, InputRichBlockDetails, InputRichBlockMap, InputRichBlockButtons, InputRichBlockAnimation, InputRichBlockAudio, InputRichBlockDocument, InputRichBlockPhoto, InputRichBlockVideo, InputRichBlockVoiceNote, InputRichBlockThinking:
+			break
+		default:
+			return nil, fmt.Errorf("blocks: unknown type: %T", x0)
+		}
+	}
+	type x0 InputRichBlockExpandableBlockQuotation
+	return json.Marshal((x0)(entity))
 }
