@@ -10,7 +10,7 @@ import (
 	"reflect"
 )
 
-// SendLocation Use this method to send point on the map
+// SendLocation Use this method to send a point on the map
 // On success, the sent Message is returned.
 type SendLocation struct {
 	AllowPaidBroadcast         bool                              `json:"allow_paid_broadcast,omitempty"`

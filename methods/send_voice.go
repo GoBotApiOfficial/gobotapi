@@ -13,7 +13,7 @@ import (
 // SendVoice Use this method to send audio files, if you want Telegram clients to display the file as a playable voice message
 // For this to work, your audio must be in an .OGG file encoded with OPUS, or in .MP3 format, or in .M4A format (other formats may be sent as Audio or Document)
 // On success, the sent Message is returned
-// Bots can currently send voice messages of up to 50 MB in size, this limit may be changed in the future.
+// Bots can currently send voice messages of up to 50 MB in size; this limit may be changed in the future.
 type SendVoice struct {
 	AllowPaidBroadcast         bool                              `json:"allow_paid_broadcast,omitempty"`
 	BusinessConnectionID       string                            `json:"business_connection_id,omitempty"`

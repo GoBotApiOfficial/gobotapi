@@ -2,7 +2,7 @@
 
 package types
 
-// UserRating This object describes the rating of a user based on their Telegram Star spendings.
+// UserRating This object describes the rating of a user based on their Telegram Star spending.
 type UserRating struct {
 	CurrentLevelRating int `json:"current_level_rating"`
 	Level              int `json:"level"`

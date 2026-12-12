@@ -2,6 +2,7 @@
 
 package types
 
+// EphemeralMessageParameters Describes the parameters of an ephemeral message to be sent.
 type EphemeralMessageParameters struct {
 	CallbackQueryID             string `json:"callback_query_id,omitempty"`
 	ReceiverUserID              int64  `json:"receiver_user_id,omitempty"`

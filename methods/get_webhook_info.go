@@ -8,10 +8,10 @@ import (
 	rawTypes "github.com/GoBotApiOfficial/gobotapi/types/raw"
 )
 
-// GetWebhookInfo Use this method to get current webhook status
+// GetWebhookInfo Use this method to get the current webhook status
 // Requires no parameters
 // On success, returns a WebhookInfo object
-// If the bot is using getUpdates, will return an object with the url field empty.
+// If the bot is using getUpdates, it will return an object with the url field empty.
 type GetWebhookInfo struct{}
 
 func (entity *GetWebhookInfo) ProgressCallable() rawTypes.ProgressCallable {

@@ -51,7 +51,7 @@ func (entity *ReplyParameters) UnmarshalJSON(data []byte) error {
 	entity.QuoteEntities = alias.QuoteEntities
 	entity.QuoteParseMode = alias.QuoteParseMode
 	entity.QuotePosition = alias.QuotePosition
-	if entity.QuoteRichTexts, err = ParseRichTextValue(alias.QuoteRichTexts); err != nil {
+	if entity.QuoteRichTexts, err = ParseRichTextValues(alias.QuoteRichTexts); err != nil {
 		return err
 	}
 	return nil

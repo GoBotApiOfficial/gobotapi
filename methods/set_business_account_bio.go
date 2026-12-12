@@ -9,7 +9,7 @@ import (
 )
 
 // SetBusinessAccountBio Changes the bio of a managed business account
-// Requires the can_change_bio business bot right
+// Requires the can_edit_bio business bot right
 // Returns True on success.
 type SetBusinessAccountBio struct {
 	Bio                  string `json:"bio,omitempty"`

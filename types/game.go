@@ -3,7 +3,7 @@
 package types
 
 // Game Represents a game
-// Use BotFather to create and edit games, their short names will act as unique identifiers.
+// Use BotFather to create and edit games; their short names will act as unique identifiers.
 type Game struct {
 	Animation    *Animation      `json:"animation,omitempty"`
 	Description  string          `json:"description"`

@@ -10,7 +10,7 @@ import (
 	"reflect"
 )
 
-// SendVideoNote Use this method to send a rounded square MPEG4 video of up to 1 minute long
+// SendVideoNote Use this method to send a rounded square MPEG4 video up to 1 minute long
 // On success, the sent Message is returned.
 type SendVideoNote struct {
 	AllowPaidBroadcast         bool                              `json:"allow_paid_broadcast,omitempty"`

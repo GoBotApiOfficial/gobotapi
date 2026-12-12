@@ -8,7 +8,7 @@ import (
 	rawTypes "github.com/GoBotApiOfficial/gobotapi/types/raw"
 )
 
-// SetMySettings Use this method to change settings of the bot
+// SetMySettings Use this method to change the settings of the bot
 // Settings that aren't specified remain unchanged
 // Returns True on success.
 type SetMySettings struct {

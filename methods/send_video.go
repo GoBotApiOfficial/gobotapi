@@ -10,9 +10,9 @@ import (
 	"reflect"
 )
 
-// SendVideo Use this method to send video files, Telegram clients support MPEG4 videos (other formats may be sent as Document)
+// SendVideo Use this method to send video files; Telegram clients support MPEG4 videos (other formats may be sent as Document)
 // On success, the sent Message is returned
-// Bots can currently send video files of up to 50 MB in size, this limit may be changed in the future.
+// Bots can currently send video files of up to 50 MB in size; this limit may be changed in the future.
 type SendVideo struct {
 	AllowPaidBroadcast         bool                              `json:"allow_paid_broadcast,omitempty"`
 	BusinessConnectionID       string                            `json:"business_connection_id,omitempty"`

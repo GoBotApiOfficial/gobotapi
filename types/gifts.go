@@ -2,7 +2,7 @@
 
 package types
 
-// Gifts This object represent a list of gifts.
+// Gifts Represents a list of gifts.
 type Gifts struct {
 	Gifts []Gift `json:"gifts,omitempty"`
 }

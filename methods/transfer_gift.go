@@ -10,7 +10,7 @@ import (
 
 // TransferGift Transfers an owned unique gift to another user
 // Requires the can_transfer_and_upgrade_gifts business bot right
-// Requires can_transfer_stars business bot right if the transfer is paid
+// Requires the can_transfer_stars business bot right if the transfer is paid
 // Returns True on success.
 type TransferGift struct {
 	BusinessConnectionID string `json:"business_connection_id"`

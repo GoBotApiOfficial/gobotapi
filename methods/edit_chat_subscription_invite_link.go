@@ -11,7 +11,7 @@ import (
 )
 
 // EditChatSubscriptionInviteLink Use this method to edit a subscription invite link created by the bot
-// The bot must have the can_invite_users administrator rights
+// The bot must have the can_invite_users administrator right
 // Returns the edited invite link as a ChatInviteLink object.
 type EditChatSubscriptionInviteLink struct {
 	ChatID     any    `json:"chat_id"`

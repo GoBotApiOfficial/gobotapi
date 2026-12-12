@@ -12,7 +12,7 @@ import (
 
 // SendDocument Use this method to send general files
 // On success, the sent Message is returned
-// Bots can currently send files of any type of up to 50 MB in size, this limit may be changed in the future.
+// Bots can currently send files of any type of up to 50 MB in size; this limit may be changed in the future.
 type SendDocument struct {
 	AllowPaidBroadcast          bool                              `json:"allow_paid_broadcast,omitempty"`
 	BusinessConnectionID        string                            `json:"business_connection_id,omitempty"`

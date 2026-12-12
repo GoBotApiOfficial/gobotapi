@@ -2,6 +2,6 @@
 
 package types
 
-// GeneralForumTopicHidden Represents a service message about General forum topic hidden in the chat
+// GeneralForumTopicHidden Represents a service message about the General forum topic hidden in the chat
 // Currently holds no information.
 type GeneralForumTopicHidden any

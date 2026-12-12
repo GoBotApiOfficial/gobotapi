@@ -8,7 +8,7 @@ import (
 	"reflect"
 )
 
-// InputRichBlockExpandableBlockQuotation A block quotation, corresponding to the HTML tag <blockquote> with custom attribute "expandable".
+// InputRichBlockExpandableBlockQuotation A block quotation, corresponding to the HTML tag <blockquote> with the custom attribute "expandable".
 type InputRichBlockExpandableBlockQuotation struct {
 	Blocks []InputRichBlock `json:"blocks,omitempty"`
 	Credit RichTextValue    `json:"credit,omitempty"`

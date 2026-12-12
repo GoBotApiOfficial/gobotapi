@@ -12,7 +12,7 @@ import (
 
 // SendAnimation Use this method to send animation files (GIF or H.264/MPEG-4 AVC video without sound)
 // On success, the sent Message is returned
-// Bots can currently send animation files of up to 50 MB in size, this limit may be changed in the future.
+// Bots can currently send animation files of up to 50 MB in size; this limit may be changed in the future.
 type SendAnimation struct {
 	AllowPaidBroadcast         bool                              `json:"allow_paid_broadcast,omitempty"`
 	Animation                  rawTypes.InputFile                `json:"animation,omitempty"`

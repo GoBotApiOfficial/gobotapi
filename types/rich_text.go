@@ -172,6 +172,26 @@ func ParseRichTextValue(data []byte) (RichTextValue, error) {
 	return item, nil
 }
 
+func ParseRichTextValues(data []byte) ([]RichTextValue, error) {
+	data = bytes.TrimSpace(data)
+	if len(data) == 0 || string(data) == "null" {
+		return nil, nil
+	}
+	var rawItems []json.RawMessage
+	if err := json.Unmarshal(data, &rawItems); err != nil {
+		return nil, err
+	}
+	items := make([]RichTextValue, 0, len(rawItems))
+	for _, rawItem := range rawItems {
+		item, err := ParseRichTextValue(rawItem)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, item)
+	}
+	return items, nil
+}
+
 func (entity *RichText) UnmarshalJSON(data []byte) error {
 	var alias struct {
 		Address         string            `json:"address"`

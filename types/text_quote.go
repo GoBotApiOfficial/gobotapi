@@ -28,7 +28,7 @@ func (entity *TextQuote) UnmarshalJSON(data []byte) error {
 	entity.Entities = alias.Entities
 	entity.IsManual = alias.IsManual
 	entity.Position = alias.Position
-	if entity.RichTexts, err = ParseRichTextValue(alias.RichTexts); err != nil {
+	if entity.RichTexts, err = ParseRichTextValues(alias.RichTexts); err != nil {
 		return err
 	}
 	entity.Text = alias.Text

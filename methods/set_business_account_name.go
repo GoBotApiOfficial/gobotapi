@@ -9,7 +9,7 @@ import (
 )
 
 // SetBusinessAccountName Changes the first and last name of a managed business account
-// Requires the can_change_name business bot right
+// Requires the can_edit_name business bot right
 // Returns True on success.
 type SetBusinessAccountName struct {
 	BusinessConnectionID string `json:"business_connection_id"`
