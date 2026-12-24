@@ -42,10 +42,10 @@ func (l *logging) log(level logger.LogLevel, print func(...any), client *Client,
 	if l.level < level {
 		return
 	}
-	msg, data = censorSensitiveInfo(client, msg, data...)
 	if len(data) > 0 {
 		msg = fmt.Sprintf("%s %s", msg, sprint(data...))
 	}
+	msg = censorSensitiveInfo(client, msg)
 	if client != nil && client.me != nil {
 		if tag := tagRgx.FindString(msg); len(tag) > 0 {
 			msg = fmt.Sprintf("%s[%d] %s", tag, client.me.ID, strings.TrimPrefix(msg, tag))
@@ -68,21 +68,15 @@ type logging struct {
 	logger *gologging.Logger
 }
 
-func censorSensitiveInfo(client *Client, a string, b ...any) (string, []any) {
+func censorSensitiveInfo(client *Client, msg string) string {
 	if client == nil || client.Token == "" {
-		return a, b
+		return msg
 	}
-	tokenFixed := strings.Split(client.Token, ":")[1]
-	for t := range b {
-		if b[t] != nil {
-			rV := reflect.TypeOf(b[t]).Kind()
-			if rV == reflect.String {
-				b[t] = strings.ReplaceAll(b[t].(string), tokenFixed, strings.Repeat("X", len(tokenFixed)))
-			}
-		}
+	_, secret, found := strings.Cut(client.Token, ":")
+	if !found || secret == "" {
+		secret = client.Token
 	}
-	a = strings.ReplaceAll(a, tokenFixed, strings.Repeat("X", len(tokenFixed)))
-	return a, b
+	return strings.ReplaceAll(msg, secret, strings.Repeat("X", len(secret)))
 }
 
 func sprint(a ...any) string {
@@ -90,6 +84,10 @@ func sprint(a ...any) string {
 		if a[t] != nil {
 			rV := reflect.TypeOf(a[t]).Kind()
 			if rV == reflect.Ptr {
+				if reflect.ValueOf(a[t]).IsNil() {
+					a[t] = nil
+					continue
+				}
 				a[t] = reflect.ValueOf(a[t]).Elem().Interface()
 			}
 			rV = reflect.TypeOf(a[t]).Kind()

@@ -21,8 +21,8 @@ func NewProxyReader(buf io.Reader, refreshRate time.Duration, totalBytes int64, 
 				case <-b.finish:
 					return
 				case <-time.After(b.refreshRate):
-					if b.processed < b.totalBytes {
-						b.callable(b.processed, b.totalBytes)
+					if processed := b.processed.Load(); processed < b.totalBytes {
+						b.callable(processed, b.totalBytes)
 					}
 				}
 			}

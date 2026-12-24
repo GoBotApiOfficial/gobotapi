@@ -12,7 +12,7 @@ import (
 
 func (ctx *Client) Invoke(method rawTypes.Method) (*rawTypes.Result, error) {
 	methodName := reflect.TypeOf(method).Elem().String()
-	if !ctx.isRunning {
+	if !ctx.isRunning.Load() {
 		return nil, errors.New("bot is not started")
 	}
 	files := method.Files()
@@ -23,35 +23,43 @@ func (ctx *Client) Invoke(method rawTypes.Method) (*rawTypes.Result, error) {
 	}
 	ctx.logging.Debug(ctx, "invoke:", "Generated form:", form)
 	ctx.logging.Debug(ctx, "invoke:", "Sent:", method)
-	var rawResult []byte
-	for i := 0; i < 3; i++ {
-		rawResult, err = ctx.executeRequest(
-			fmt.Sprintf(
-				"%sbot%s/%s",
-				ctx.apiURL,
-				ctx.Token,
-				method.MethodName(),
-			),
-			"POST",
-			form,
-			files,
-			method.ProgressCallable(),
-		)
-		if utils.IsServerError(rawResult, err, method) {
-			ctx.logging.Debug(ctx, "invoke:", "Server error, retrying...", err.Error())
-			time.Sleep(time.Second)
-			continue
+	var res *rawTypes.Result
+	for {
+		var rawResult []byte
+		for i := 0; i < 3; i++ {
+			rawResult, err = ctx.executeRequest(
+				fmt.Sprintf(
+					"%sbot%s/%s",
+					ctx.apiURL,
+					ctx.Token,
+					method.MethodName(),
+				),
+				"POST",
+				form,
+				files,
+				method.ProgressCallable(),
+			)
+			if utils.IsServerError(rawResult, err, method) {
+				ctx.logging.Debug(ctx, "invoke:", "Server error, retrying...", fmt.Sprint(err))
+				time.Sleep(time.Second)
+				continue
+			}
+			break
+		}
+		res, err = utils.ParseResult(rawResult, err, method)
+		if res != nil && res.Kind == types.TypeErrorMessage && res.Error.Parameters != nil {
+			retryAfter := res.Error.Parameters.RetryAfter
+			if retryAfter > 0 && retryAfter <= ctx.SleepThreshold {
+				ctx.logging.Warn(ctx, "invoke:", "Waiting for", retryAfter, fmt.Sprintf("seconds before continuing (required by \"%s\")", methodName))
+				time.Sleep(time.Duration(retryAfter) * time.Second)
+				if !ctx.isRunning.Load() {
+					return nil, errors.New("bot is not started")
+				}
+				// Reuse form and files, as method.Files() detaches the uploads from the method
+				continue
+			}
 		}
 		break
-	}
-	res, err := utils.ParseResult(rawResult, err, method)
-	if res != nil && res.Kind == types.TypeErrorMessage && res.Error.Parameters != nil {
-		retryAfter := res.Error.Parameters.RetryAfter
-		if retryAfter > 0 && retryAfter <= ctx.SleepThreshold {
-			ctx.logging.Warn(ctx, "invoke:", "Waiting for", retryAfter, fmt.Sprintf("seconds before continuing (required by \"%s\")", methodName))
-			time.Sleep(time.Duration(retryAfter) * time.Second)
-			return ctx.Invoke(method)
-		}
 	}
 	if err != nil {
 		if res != nil {

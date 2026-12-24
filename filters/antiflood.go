@@ -2,8 +2,12 @@ package filters
 
 import (
 	rawTypes "github.com/GoBotApiOfficial/gobotapi/types/raw"
+	"sync"
 	"time"
 )
+
+// antiFloodMutex guards AntiFloodData, as handlers run concurrently
+var antiFloodMutex sync.Mutex
 
 func AntiFlood(numEvents int, inTime time.Duration, banTime time.Duration) FilterOperand {
 	return func(values *DataFilter) bool {
@@ -15,7 +19,11 @@ func AntiFlood(numEvents int, inTime time.Duration, banTime time.Duration) Filte
 				id = values.Chat.ID
 			} else if values.From != nil {
 				id = values.From.ID
+			} else {
+				return true
 			}
+			antiFloodMutex.Lock()
+			defer antiFloodMutex.Unlock()
 			if values.Client.AntiFloodData[id] != nil {
 				lastEvent := time.Unix(values.Client.AntiFloodData[id].LastEvent, 0)
 				messageDate := time.Unix(*values.Date, 0)
@@ -26,7 +34,7 @@ func AntiFlood(numEvents int, inTime time.Duration, banTime time.Duration) Filte
 					return true
 				}
 			}
-			values.Client.AntiFloodData[values.Chat.ID] = &rawTypes.AntiFloodData{
+			values.Client.AntiFloodData[id] = &rawTypes.AntiFloodData{
 				NumEvents: 1,
 				LastEvent: *values.Date,
 			}

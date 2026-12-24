@@ -4,7 +4,7 @@ package gobotapi
 
 import "github.com/GoBotApiOfficial/gobotapi/types"
 
-func (ctx *BasicClient) handleUpdate(user *types.User, token string, update types.Update) {
+func (ctx *BasicClient) handleUpdate(user *types.BotFullInfo, token string, update types.Update) {
 	client := &Client{
 		Token:       token,
 		BasicClient: ctx,

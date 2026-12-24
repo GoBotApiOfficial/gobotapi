@@ -8,7 +8,7 @@ import (
 )
 
 func (ctx *PollingClient) Start() error {
-	if ctx.isRunning {
+	if ctx.isRunning.Load() {
 		return errors.New("client is already running")
 	}
 	if ctx.PollingTimeout == 0 {
@@ -21,9 +21,10 @@ func (ctx *PollingClient) Start() error {
 	ctx.logging.Info(nil, "Connecting...")
 	res, err := ctx.Invoke(&methods.GetMe{})
 	if err != nil {
+		ctx.Stop()
 		return err
 	}
-	me := res.Result.(types.User)
+	me := res.Result.(types.BotFullInfo)
 	ctx.me = &me
 	ctx.logging.Info(ctx.Client, "Connected")
 	go func() {
@@ -34,7 +35,7 @@ func (ctx *PollingClient) Start() error {
 				Offset:         ctx.lastUpdateID,
 			}
 			rawUpdates, errUpdate := ctx.Invoke(getUpdates)
-			if !ctx.isRunning {
+			if !ctx.isRunning.Load() {
 				break
 			}
 			if errUpdate != nil {

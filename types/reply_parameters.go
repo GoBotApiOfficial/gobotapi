@@ -77,7 +77,7 @@ func (entity ReplyParameters) MarshalJSON() ([]byte, error) {
 	}
 	if entity.ChatID != nil {
 		switch entity.ChatID.(type) {
-		case int, string:
+		case int, int64, string:
 			break
 		default:
 			return nil, fmt.Errorf("chat_id: unknown type: %T", entity.ChatID)

@@ -31,7 +31,7 @@ func (entity BotCommandScopeChatAdministrators) MarshalJSON() ([]byte, error) {
 	_ = nilCheck
 	if entity.ChatID != nil {
 		switch entity.ChatID.(type) {
-		case int, string:
+		case int, int64, string:
 			break
 		default:
 			return nil, fmt.Errorf("chat_id: unknown type: %T", entity.ChatID)

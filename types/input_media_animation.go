@@ -18,7 +18,7 @@ type InputMediaAnimation struct {
 	Media                 rawTypes.InputFile `json:"media,omitempty"`
 	ParseMode             string             `json:"parse_mode,omitempty"`
 	ShowCaptionAboveMedia bool               `json:"show_caption_above_media,omitempty"`
-	Thumbnail             rawTypes.InputFile `json:"thumbnail,omitempty,omitempty"`
+	Thumbnail             rawTypes.InputFile `json:"thumbnail,omitempty"`
 	Width                 int64              `json:"width,omitempty"`
 }
 

@@ -1,5 +1,5 @@
 package gobotapi
 
 func (ctx *Client) IsRunning() bool {
-	return ctx.isRunning
+	return ctx.isRunning.Load()
 }

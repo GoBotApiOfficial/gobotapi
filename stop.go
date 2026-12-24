@@ -3,8 +3,9 @@ package gobotapi
 import "context"
 
 func (ctx *BasicClient) Stop() {
-	if ctx.isRunning {
-		ctx.isRunning = false
+	if ctx.isRunning.CompareAndSwap(true, false) {
+		ctx.requestsMutex.Lock()
+		defer ctx.requestsMutex.Unlock()
 		for _, cancelable := range ctx.requestsContext {
 			cancelable.Cancel()
 		}

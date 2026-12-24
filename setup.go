@@ -17,7 +17,7 @@ func (ctx *BasicClient) setup() {
 	if ctx.DownloadRefreshRate == 0 {
 		ctx.DownloadRefreshRate = time.Millisecond * 200
 	}
-	ctx.isRunning = true
+	ctx.isRunning.Store(true)
 	if !ctx.NoNotice {
 		showNotice()
 	}

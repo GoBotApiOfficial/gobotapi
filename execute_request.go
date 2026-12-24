@@ -40,6 +40,9 @@ func (ctx *Client) executeRequest(url, method string, data map[string]string, fi
 	}
 	cancelableContext.GenerateId()
 	defer func() {
+		cancelable()
+		ctx.requestsMutex.Lock()
+		defer ctx.requestsMutex.Unlock()
 		for i, x := range ctx.requestsContext {
 			if x.Id == cancelableContext.Id {
 				ctx.requestsContext = append(ctx.requestsContext[:i], ctx.requestsContext[i+1:]...)
@@ -48,7 +51,9 @@ func (ctx *Client) executeRequest(url, method string, data map[string]string, fi
 		}
 	}()
 	req, err := http.NewRequestWithContext(ctxConn, method, url, body)
+	ctx.requestsMutex.Lock()
 	ctx.requestsContext = append(ctx.requestsContext, cancelableContext)
+	ctx.requestsMutex.Unlock()
 	if err != nil {
 		return nil, err
 	}

@@ -8,7 +8,7 @@ import (
 )
 
 func Idle() {
-	waitStart := make(chan os.Signal)
+	waitStart := make(chan os.Signal, 1)
 	signal.Notify(
 		waitStart,
 		syscall.SIGINT,

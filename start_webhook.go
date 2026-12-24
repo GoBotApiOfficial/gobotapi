@@ -6,15 +6,16 @@ import (
 	"fmt"
 	"github.com/GoBotApiOfficial/gobotapi/methods"
 	"github.com/GoBotApiOfficial/gobotapi/types"
+	"net"
 	"net/http"
 )
 
 func (ctx *WebhookClient) Start() error {
-	if ctx.isRunning {
+	if ctx.isRunning.Load() {
 		return errors.New("client is already running")
 	}
 	if ctx.clients == nil {
-		ctx.clients = make(map[string]*types.User)
+		ctx.clients = make(map[string]*types.BotFullInfo)
 	}
 	if ctx.WebhookConfig.Config.IsLocalWebHookServer {
 		ctx.BasicClient.cloningURL = fmt.Sprintf(
@@ -45,42 +46,71 @@ func (ctx *WebhookClient) Start() error {
 			err := json.NewDecoder(r.Body).Decode(&update)
 			if err != nil {
 				errMsg, _ := json.Marshal(map[string]string{"error": "Unable to parse update"})
-				w.WriteHeader(http.StatusBadRequest)
 				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusBadRequest)
 				_, _ = w.Write(errMsg)
 				return
 			}
-			ctx.mutex.Lock()
-			if ctx.clients[token] == nil {
-				ctx.logging.Info(nil, "Connecting...")
-				client := &Client{
-					Token:       token,
-					BasicClient: ctx.BasicClient,
-				}
-				invoke, _ := client.Invoke(&methods.GetMe{})
-				me := invoke.Result.(types.User)
-				ctx.clients[token] = &me
-				ctx.logging.Info(&Client{me: ctx.clients[token]}, "Connected")
+			me, err := ctx.getBotInfo(token)
+			if err != nil {
+				http.Error(w, "Unable to authenticate the bot", http.StatusBadGateway)
+				return
 			}
-			tmpC := &Client{me: ctx.clients[token]}
+			tmpC := &Client{me: me, Token: token}
 			ctx.logging.Info(tmpC, "Received", 1, "updates")
 			ctx.logging.Debug(tmpC, "Received:", update)
-			ctx.handleUpdate(ctx.clients[token], token, update)
-			ctx.mutex.Unlock()
+			ctx.handleUpdate(me, token, update)
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte("OK"))
 		}),
 	}
+	listener, err := net.Listen("tcp", ctx.WebhookConfig.GetAddress())
+	if err != nil {
+		ctx.BasicClient.Stop()
+		return err
+	}
 	ctx.logging.Warn(nil, "Webhook server started at", ctx.WebhookConfig.GetAddress())
-	var err error
+	server := ctx.WebhookConfig.server
 	if len(ctx.WebhookConfig.CertificateFile) > 0 && len(ctx.WebhookConfig.KeyFile) > 0 {
 		go func() {
-			_ = ctx.WebhookConfig.server.ListenAndServeTLS(ctx.WebhookConfig.CertificateFile, ctx.WebhookConfig.KeyFile)
+			ctx.logServeError(server.ServeTLS(listener, ctx.WebhookConfig.CertificateFile, ctx.WebhookConfig.KeyFile))
 		}()
 	} else {
 		go func() {
-			_ = ctx.WebhookConfig.server.ListenAndServe()
+			ctx.logServeError(server.Serve(listener))
 		}()
 	}
-	return err
+	return nil
+}
+
+func (ctx *WebhookClient) logServeError(err error) {
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
+		ctx.logging.Error(nil, "Webhook server stopped:", err.Error())
+	}
+}
+
+// getBotInfo returns the cached info of the bot owning the token, the mutex
+// is not held during the request, so a slow token can't block the others.
+func (ctx *WebhookClient) getBotInfo(token string) (*types.BotFullInfo, error) {
+	ctx.mutex.RLock()
+	me := ctx.clients[token]
+	ctx.mutex.RUnlock()
+	if me != nil {
+		return me, nil
+	}
+	ctx.logging.Info(nil, "Connecting...")
+	client := &Client{
+		Token:       token,
+		BasicClient: ctx.BasicClient,
+	}
+	res, err := client.Invoke(&methods.GetMe{})
+	if err != nil {
+		return nil, err
+	}
+	info := res.Result.(types.BotFullInfo)
+	ctx.mutex.Lock()
+	ctx.clients[token] = &info
+	ctx.mutex.Unlock()
+	ctx.logging.Info(&Client{me: &info}, "Connected")
+	return &info, nil
 }

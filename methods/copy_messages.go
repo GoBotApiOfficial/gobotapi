@@ -21,7 +21,7 @@ type CopyMessages struct {
 	ChatID                any     `json:"chat_id"`
 	DirectMessagesTopicID int64   `json:"direct_messages_topic_id,omitempty"`
 	DisableNotification   bool    `json:"disable_notification,omitempty"`
-	FromChatID            int64   `json:"from_chat_id"`
+	FromChatID            any     `json:"from_chat_id"`
 	MessageIDs            []int64 `json:"message_ids,omitempty"`
 	MessageThreadID       int64   `json:"message_thread_id,omitempty"`
 	ProtectContent        bool    `json:"protect_content,omitempty"`
@@ -57,6 +57,14 @@ func (entity CopyMessages) MarshalJSON() ([]byte, error) {
 			break
 		default:
 			return nil, fmt.Errorf("chat_id: unknown type: %T", entity.ChatID)
+		}
+	}
+	if entity.FromChatID != nil {
+		switch entity.FromChatID.(type) {
+		case int, int64, string:
+			break
+		default:
+			return nil, fmt.Errorf("from_chat_id: unknown type: %T", entity.FromChatID)
 		}
 	}
 	type x0 CopyMessages

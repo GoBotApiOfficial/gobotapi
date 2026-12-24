@@ -16,7 +16,7 @@ type InputMediaAudio struct {
 	Media           rawTypes.InputFile `json:"media,omitempty"`
 	ParseMode       string             `json:"parse_mode,omitempty"`
 	Performer       string             `json:"performer,omitempty"`
-	Thumbnail       rawTypes.InputFile `json:"thumbnail,omitempty,omitempty"`
+	Thumbnail       rawTypes.InputFile `json:"thumbnail,omitempty"`
 	Title           string             `json:"title,omitempty"`
 }
 

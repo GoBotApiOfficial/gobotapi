@@ -16,7 +16,7 @@ type InputPaidMediaVideo struct {
 	Media             rawTypes.InputFile `json:"media,omitempty"`
 	StartTimestamp    int                `json:"start_timestamp,omitempty"`
 	SupportsStreaming bool               `json:"supports_streaming,omitempty"`
-	Thumbnail         rawTypes.InputFile `json:"thumbnail,omitempty,omitempty"`
+	Thumbnail         rawTypes.InputFile `json:"thumbnail,omitempty"`
 	Width             int64              `json:"width,omitempty"`
 }
 

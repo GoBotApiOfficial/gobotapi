@@ -15,7 +15,7 @@ type InputMediaDocument struct {
 	DisableContentTypeDetection bool               `json:"disable_content_type_detection,omitempty"`
 	Media                       rawTypes.InputFile `json:"media,omitempty"`
 	ParseMode                   string             `json:"parse_mode,omitempty"`
-	Thumbnail                   rawTypes.InputFile `json:"thumbnail,omitempty,omitempty"`
+	Thumbnail                   rawTypes.InputFile `json:"thumbnail,omitempty"`
 }
 
 func (entity *InputMediaDocument) Files() map[string]rawTypes.InputFile {

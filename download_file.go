@@ -4,7 +4,7 @@ import (
 	"errors"
 	rawTypes "github.com/GoBotApiOfficial/gobotapi/types/raw"
 	"os"
-	"path"
+	"path/filepath"
 )
 
 func (ctx *Client) DownloadFile(fileId, filePath string, progress rawTypes.ProgressCallable) error {
@@ -12,10 +12,11 @@ func (ctx *Client) DownloadFile(fileId, filePath string, progress rawTypes.Progr
 	if err != nil {
 		return err
 	}
-	if res, err := os.Stat(path.Dir(filePath)); os.IsNotExist(err) {
+	res, err := os.Stat(filepath.Dir(filePath))
+	if os.IsNotExist(err) {
 		return errors.New("path not found")
-	} else {
-		_ = os.WriteFile(filePath, bytes, res.Mode().Perm())
+	} else if err != nil {
+		return err
 	}
-	return nil
+	return os.WriteFile(filePath, bytes, res.Mode().Perm()&^0o111)
 }

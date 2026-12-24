@@ -7,6 +7,7 @@ import (
 	"github.com/GoBotApiOfficial/gobotapi/utils/concurrency"
 	"net/http"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -24,16 +25,17 @@ type BasicClient struct {
 	logging             Logger
 	apiURL              string
 	cloningURL          string
-	isRunning           bool
+	isRunning           atomic.Bool
 	client              *http.Client
 	handlers            map[string][]any
+	requestsMutex       sync.Mutex
 	requestsContext     []rawTypes.CancelableContext
 	concurrencyManager  *concurrency.Pool
 }
 
 type Client struct {
 	*BasicClient
-	me    *types.User
+	me    *types.BotFullInfo
 	Token string
 }
 
@@ -46,6 +48,6 @@ type PollingClient struct {
 type WebhookClient struct {
 	*BasicClient
 	WebhookConfig *WebhookConfig
-	clients       map[string]*types.User
+	clients       map[string]*types.BotFullInfo
 	mutex         sync.RWMutex
 }

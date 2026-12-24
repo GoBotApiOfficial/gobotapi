@@ -2,8 +2,10 @@ package raw
 
 import (
 	"context"
-	"time"
+	"sync/atomic"
 )
+
+var lastContextId atomic.Int64
 
 type CancelableContext struct {
 	Id     int64
@@ -11,5 +13,5 @@ type CancelableContext struct {
 }
 
 func (ctx *CancelableContext) GenerateId() {
-	ctx.Id = time.Now().UnixNano()
+	ctx.Id = lastContextId.Add(1)
 }
